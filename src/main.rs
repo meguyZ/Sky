@@ -391,6 +391,8 @@ fn main() -> wry::Result<()> {
                 "drag" => {
                     let _ = window.drag_window();
                 }
+                "top_on" => window.set_always_on_top(true),
+                "top_off" => window.set_always_on_top(false),
                 _ => {}
             },
             Event::WindowEvent {

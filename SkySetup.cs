@@ -93,6 +93,23 @@ class SkySetupForm : Form
 
         btnInstall = new Button { Text = "ติดตั้งเลย", Location = new Point(324, 282), Size = new Size(130, 36), FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(244, 244, 245), ForeColor = Color.FromArgb(20, 20, 22), Font = new Font("Leelawadee UI", 9.5f, FontStyle.Bold), Cursor = Cursors.Hand };
         btnInstall.FlatAppearance.BorderSize = 0;
+
+        var btnUninstall = new Button { Text = "ถอนการติดตั้ง", Location = new Point(26, 282), Size = new Size(110, 36), FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(34, 34, 38), ForeColor = Color.FromArgb(220, 220, 225), Font = new Font("Leelawadee UI", 9f), Cursor = Cursors.Hand };
+        btnUninstall.FlatAppearance.BorderColor = Color.FromArgb(56, 56, 64);
+        btnUninstall.Click += (s, e) =>
+        {
+            string targetDir = txtPath.Text.Trim();
+            try
+            {
+                if (Directory.Exists(targetDir)) Directory.Delete(targetDir, true);
+                string lnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Sky.lnk");
+                if (File.Exists(lnk)) File.Delete(lnk);
+                lblStatus.Text = "ถอนการติดตั้งเรียบร้อยแล้ว";
+                progress.Value = 0;
+            }
+            catch (Exception ex) { lblStatus.Text = "ลบไม่สำเร็จ: " + ex.Message; }
+        };
+        this.Controls.Add(btnUninstall);
         btnInstall.Click += async (s, e) =>
         {
             if (installed)

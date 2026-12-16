@@ -983,6 +983,16 @@
     }
   }, 3000);
 
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'Enter') {
+      e.preventDefault();
+      $('btnRun')?.click();
+    } else if (e.ctrlKey && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      $('btnSaveScript')?.click();
+    }
+  });
+
   $('btnWinMin')?.addEventListener('click', () => window.chrome?.webview?.postMessage('min'));
   $('btnWinMax')?.addEventListener('click', () => window.chrome?.webview?.postMessage('max'));
   $('btnWinClose')?.addEventListener('click', () => window.chrome?.webview?.postMessage('close'));
