@@ -962,6 +962,27 @@
     }
   });
 
+  $('btnKillRoblox')?.addEventListener('click', async () => {
+    await fetch('/api/kill-roblox', { method: 'POST' });
+    state.connected = false;
+    try { localStorage.setItem('sky_connected', '0'); } catch {}
+    const btn = $('btnAttach');
+    btn.classList.remove('connected');
+    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> เชื่อมต่อ';
+    $('statusClient').innerHTML = '<i class="dot red"></i> ยังไม่ได้เชื่อมต่อ';
+    $('startClientText').textContent = 'ยังไม่ได้เชื่อมต่อไคลเอนต์.';
+    showToast('ปิดเกม Roblox แล้ว');
+  });
+
+  setInterval(async () => {
+    if (state.settings?.client?.autoAttach && !state.connected) {
+      try {
+        const r = await fetch('/api/roblox-status').then((x) => x.json());
+        if (r.running) $('btnAttach')?.click();
+      } catch {}
+    }
+  }, 3000);
+
   $('btnWinMin')?.addEventListener('click', () => window.chrome?.webview?.postMessage('min'));
   $('btnWinMax')?.addEventListener('click', () => window.chrome?.webview?.postMessage('max'));
   $('btnWinClose')?.addEventListener('click', () => window.chrome?.webview?.postMessage('close'));

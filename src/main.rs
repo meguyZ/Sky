@@ -20,6 +20,7 @@ struct AppState {
     root: PathBuf,
     logs: Vec<Value>,
     bridge: Option<Child>,
+    api_base: String,
 }
 
 impl AppState {
@@ -39,7 +40,7 @@ impl AppState {
         if self.bridge.is_none() {
             let exe = self.root.join("QuorumAPI").join("QuorumBridge.exe");
             let child = Command::new(exe)
-                .args(["daemon", "WutWare"])
+                .args(["daemon", &self.api_base])
                 .current_dir(self.root.join("QuorumAPI"))
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
@@ -116,6 +117,42 @@ fn start_http_server(state: Arc<Mutex<AppState>>) -> u16 {
                 continue;
             }
 
+            if path_only == "/api/roblox-status" && method == "GET" {
+                let out = Command::new("tasklist").args(["/FI", "IMAGENAME eq RobloxPlayerBeta.exe"]).output();
+                let running = out.map(|o| String::from_utf8_lossy(&o.stdout).contains("RobloxPlayerBeta.exe")).unwrap_or(false);
+                let resp = tiny_http::Response::from_string(json!({ "running": running }).to_string())
+                    .with_header(tiny_http::Header::from_bytes(&b"Content-Type"[..], &b"application/json"[..]).unwrap());
+                let _ = req.respond(resp);
+                continue;
+            }
+
+            if path_only == "/api/kill-roblox" && method == "POST" {
+                let _ = Command::new("taskkill").args(["/F", "/IM", "RobloxPlayerBeta.exe"]).output();
+                let mut st = state.lock().unwrap();
+                st.add_log("system", "ปิดเกม Roblox แล้ว");
+                let resp = tiny_http::Response::from_string(r#"{"ok":true}"#)
+                    .with_header(tiny_http::Header::from_bytes(&b"Content-Type"[..], &b"application/json"[..]).unwrap());
+                let _ = req.respond(resp);
+                continue;
+            }
+
+            if path_only == "/api/set-base" && method == "POST" {
+                let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+                let base = v["base"].as_str().unwrap_or("WutWare").to_string();
+                let mut st = state.lock().unwrap();
+                if st.api_base != base {
+                    st.api_base = base.clone();
+                    if let Some(mut c) = st.bridge.take() {
+                        let _ = c.kill();
+                    }
+                    st.add_log("system", &format!("เปลี่ยน API เป็น {} แล้ว", base));
+                }
+                let resp = tiny_http::Response::from_string(json!({ "ok": true, "base": base }).to_string())
+                    .with_header(tiny_http::Header::from_bytes(&b"Content-Type"[..], &b"application/json"[..]).unwrap());
+                let _ = req.respond(resp);
+                continue;
+            }
+
             if path_only == "/api/attach" && method == "POST" {
                 let mut st = state.lock().unwrap();
                 let res = st.send_bridge(r#"{"cmd":"attach"}"#);
@@ -123,6 +160,17 @@ fn start_http_server(state: Arc<Mutex<AppState>>) -> u16 {
                     Ok(v) => {
                         if v["ok"].as_bool() == Some(true) {
                             st.add_log("system", "เชื่อมต่อสำเร็จ");
+                            // Auto-Execute scripts in autoexec/
+                            let auto_dir = st.root.join("autoexec");
+                            for name in list_dir(&auto_dir) {
+                                if let Ok(code) = fs::read_to_string(auto_dir.join(&name)) {
+                                    let tmp = st.root.join("QuorumAPI").join("_exec_tmp.luau");
+                                    let _ = fs::write(&tmp, &code);
+                                    let cmd = json!({ "cmd": "execute", "file": tmp.to_string_lossy() }).to_string();
+                                    let _ = st.send_bridge(&cmd);
+                                    st.add_log("system", &format!("รันอัตโนมัติ \"{}\" แล้ว", name));
+                                }
+                            }
                         } else {
                             st.add_log("error", "เชื่อมต่อไม่สำเร็จ (กรุณาเปิดเกมก่อน)");
                         }
@@ -303,6 +351,7 @@ fn main() -> wry::Result<()> {
         root,
         logs: vec![json!({ "ts": "now", "type": "system", "text": "พร้อมใช้งานแล้ว" })],
         bridge: None,
+        api_base: "WutWare".to_string(),
     }));
 
     let port = start_http_server(Arc::clone(&state));
