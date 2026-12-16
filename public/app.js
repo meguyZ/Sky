@@ -1030,6 +1030,15 @@
       }
     } catch {}
     if (!restored) setActiveTab('start');
+    fetch('https://api.github.com/repos/meguyZ/Sky/releases/latest')
+      .then((r) => r.json())
+      .then((rel) => {
+        if (rel && rel.tag_name && rel.tag_name !== 'v1.0.2') {
+          showToast(`มีอัปเดตใหม่ ${rel.tag_name} พร้อมให้ดาวน์โหลด!`);
+          logConsole('system', `พบเวอร์ชันใหม่ ${rel.tag_name} — ดาวน์โหลดได้ที่ https://github.com/meguyZ/Sky/releases/latest`);
+        }
+      })
+      .catch(() => {});
     } catch (err) {
       console.error('Sky init error:', err);
     } finally {

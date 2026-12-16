@@ -72,6 +72,12 @@ class SkySetupForm : Form
         var lblSub = new Label { Text = "เลือกโฟลเดอร์สำหรับติดตั้งระบบทั้งหมด (ไม่ต้องลงโปรแกรมเสริม)", Location = new Point(26, 92), AutoSize = true, Font = new Font("Leelawadee UI", 9f), ForeColor = Color.FromArgb(145, 145, 155) };
 
         string defaultDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Sky");
+        bool alreadyInstalled = File.Exists(Path.Combine(defaultDir, "Sky.exe"));
+        if (alreadyInstalled)
+        {
+            lblHeader.Text = "อัปเดตโปรแกรม Sky";
+            lblSub.Text = "ตรวจพบ Sky ติดตั้งอยู่แล้ว กดอัปเดตเพื่อรับเวอร์ชันล่าสุด";
+        }
         txtPath = new TextBox { Text = defaultDir, Location = new Point(26, 124), Size = new Size(336, 28), BackColor = Color.FromArgb(14, 14, 16), ForeColor = Color.FromArgb(235, 235, 240), BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9.5f) };
 
         var btnBrowse = new Button { Text = "เลือก...", Location = new Point(370, 123), Size = new Size(84, 27), FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(34, 34, 38), ForeColor = Color.FromArgb(228, 228, 231), Cursor = Cursors.Hand };
@@ -91,7 +97,7 @@ class SkySetupForm : Form
         progress = new DarkProgressBar { Location = new Point(26, 212), Size = new Size(428, 6) };
         lblStatus = new Label { Text = "พร้อมติดตั้ง", Location = new Point(26, 228), AutoSize = true, Font = new Font("Leelawadee UI", 9f), ForeColor = Color.FromArgb(145, 145, 155) };
 
-        btnInstall = new Button { Text = "ติดตั้งเลย", Location = new Point(324, 282), Size = new Size(130, 36), FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(244, 244, 245), ForeColor = Color.FromArgb(20, 20, 22), Font = new Font("Leelawadee UI", 9.5f, FontStyle.Bold), Cursor = Cursors.Hand };
+        btnInstall = new Button { Text = alreadyInstalled ? "อัปเดตเลย" : "ติดตั้งเลย", Location = new Point(324, 282), Size = new Size(130, 36), FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(244, 244, 245), ForeColor = Color.FromArgb(20, 20, 22), Font = new Font("Leelawadee UI", 9.5f, FontStyle.Bold), Cursor = Cursors.Hand };
         btnInstall.FlatAppearance.BorderSize = 0;
 
         var btnUninstall = new Button { Text = "ถอนการติดตั้ง", Location = new Point(26, 282), Size = new Size(110, 36), FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(34, 34, 38), ForeColor = Color.FromArgb(220, 220, 225), Font = new Font("Leelawadee UI", 9f), Cursor = Cursors.Hand };
