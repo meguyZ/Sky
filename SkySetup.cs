@@ -127,9 +127,22 @@ class SkySetupForm : Form
                 {
                     res.CopyTo(fs);
                 }
-                if (Directory.Exists(Path.Combine(targetDir, "public")))
-                    Directory.Delete(Path.Combine(targetDir, "public"), true);
-                ZipFile.ExtractToDirectory(tmpZip, targetDir);
+                using (var archive = ZipFile.OpenRead(tmpZip))
+                {
+                    foreach (var entry in archive.Entries)
+                    {
+                        string dest = Path.Combine(targetDir, entry.FullName);
+                        if (string.IsNullOrEmpty(entry.Name))
+                        {
+                            Directory.CreateDirectory(dest);
+                        }
+                        else
+                        {
+                            Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                            entry.ExtractToFile(dest, true);
+                        }
+                    }
+                }
                 File.Delete(tmpZip);
             });
 

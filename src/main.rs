@@ -78,9 +78,12 @@ fn list_dir(dir: &PathBuf) -> Vec<String> {
     out
 }
 
-fn start_http_server(state: Arc<Mutex<AppState>>) {
+fn start_http_server(state: Arc<Mutex<AppState>>) -> u16 {
+    let server = tiny_http::Server::http("127.0.0.1:38225")
+        .or_else(|_| tiny_http::Server::http("127.0.0.1:0"))
+        .expect("Failed to bind HTTP server");
+    let port = server.server_addr().to_ip().map(|a| a.port()).unwrap_or(38225);
     thread::spawn(move || {
-        let server = tiny_http::Server::http("127.0.0.1:38225").expect("Failed to bind 38225");
         for mut req in server.incoming_requests() {
             let url = req.url().to_string();
             let path_only = url.split('?').next().unwrap_or("/");
@@ -276,6 +279,7 @@ fn start_http_server(state: Arc<Mutex<AppState>>) {
             }
         }
     });
+    port
 }
 
 fn resolve_root() -> PathBuf {
@@ -301,7 +305,8 @@ fn main() -> wry::Result<()> {
         bridge: None,
     }));
 
-    start_http_server(Arc::clone(&state));
+    let port = start_http_server(Arc::clone(&state));
+    let app_url = format!("http://127.0.0.1:{}", port);
 
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
@@ -314,7 +319,7 @@ fn main() -> wry::Result<()> {
         .unwrap();
 
     let _webview = WebViewBuilder::new()
-        .with_url("http://127.0.0.1:38225")
+        .with_url(&app_url)
         .with_ipc_handler(move |req| {
             let _ = proxy.send_event(UserEvent::WinCmd(req.body().to_string()));
         })
@@ -353,4 +358,5 @@ fn main() -> wry::Result<()> {
             _ => {}
         }
     });
+    port
 }
