@@ -1050,10 +1050,19 @@
       }
     } catch {}
     if (!restored) setActiveTab('start');
+    const isNewerVer = (remote, local) => {
+      const a = String(remote || '').replace(/^v/i, '').split('.').map(Number);
+      const b = String(local || '').replace(/^v/i, '').split('.').map(Number);
+      for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        if ((a[i] || 0) > (b[i] || 0)) return true;
+        if ((a[i] || 0) < (b[i] || 0)) return false;
+      }
+      return false;
+    };
     fetch('https://api.github.com/repos/meguyZ/Sky/releases/latest')
       .then((r) => r.json())
       .then((rel) => {
-        if (rel && rel.tag_name && rel.tag_name !== 'v1.0.2') {
+        if (rel && rel.tag_name && isNewerVer(rel.tag_name, 'v1.0.2')) {
           logConsole('system', `พบเวอร์ชันใหม่ ${rel.tag_name}`);
           const bar = document.createElement('div');
           bar.style.cssText = 'position:fixed;bottom:34px;right:16px;z-index:9997;background:#1a1a1d;border:1px solid #32323a;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 28px rgba(0,0,0,0.5);animation:skyFadeSlide .2s ease-out;font-size:12.5px;color:#e4e4e7;';
