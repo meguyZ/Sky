@@ -89,17 +89,40 @@
                     <button class="start-link" id="actAssistant" style="display:none"><span class="ico">✦</span> ถามผู้ช่วย AI</button>
                     <button class="start-link" id="actExplore" style="display:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg> สำรวจสคริปต์ (Script Hub)</button>
                     <button class="start-link" id="actSettings"><span class="ico">⚙</span> การตั้งค่า</button>
-                    <div style="margin-top:10px;">
-                      <select id="startApiBase" style="width:100%;max-width:290px;font-size:12px;" onchange="localStorage.setItem('sky_api_base', this.value); fetch('/api/set-base',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({base:this.value})});">
-                        <option value="Rosemary">Rosemary [WORKING] (99% UNC | Lv.8)</option>
-                        <option value="Xeno">Xeno [WORKING] (90% UNC | Lv.3)</option>
-                        <option value="WeAreDevs">WeAreDevs [WORKING] (80% UNC | Lv.3)</option>
-                        <option value="WutWare">WutWare [DOWNGRADE] (99% UNC | Lv.8)</option>
-                        <option value="Velocity">Velocity [DOWNGRADE] (100% UNC | Lv.8)</option>
-                        <option value="Tricore">Tricore [DOWNGRADE] (99% UNC | Lv.8)</option>
-                        <option value="SupQ">supQ [DISCONTINUED] (99% UNC | Lv.8)</option>
-                      </select>
+                    <div style="margin-top:10px;position:relative;max-width:300px;" id="startApiWrap">
+                      <button type="button" id="startApiBtn" style="width:100%;display:flex;align-items:center;justify-content:space-between;background:#1a1a1e;border:1px solid #2e2e35;border-radius:8px;padding:7px 11px;color:#e4e4e7;font-size:12px;font-family:inherit;cursor:pointer;">
+                        <span id="startApiLabel"><span style="color:#4ade80;">●</span> Rosemary &nbsp;<span style="color:#71717a;">99% UNC · Lv.8</span></span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                      </button>
+                      <div id="startApiMenu" class="hidden" style="position:absolute;top:100%;left:0;right:0;margin-top:4px;z-index:50;background:#18181b;border:1px solid #2e2e36;border-radius:8px;padding:4px;box-shadow:0 12px 28px rgba(0,0,0,0.55);">
+                        <button type="button" class="api-opt" data-base="Rosemary" style="width:100%;text-align:left;background:transparent;border:none;color:#e4e4e7;padding:6px 8px;border-radius:5px;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;"><span><span style="color:#4ade80;">●</span> Rosemary</span><span style="color:#71717a;">99% UNC · Lv.8</span></button>
+                        <button type="button" class="api-opt" data-base="Xeno" style="width:100%;text-align:left;background:transparent;border:none;color:#e4e4e7;padding:6px 8px;border-radius:5px;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;"><span><span style="color:#4ade80;">●</span> Xeno</span><span style="color:#71717a;">90% UNC · Lv.3</span></button>
+                        <button type="button" class="api-opt" data-base="WeAreDevs" style="width:100%;text-align:left;background:transparent;border:none;color:#e4e4e7;padding:6px 8px;border-radius:5px;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;"><span><span style="color:#4ade80;">●</span> WeAreDevs</span><span style="color:#71717a;">80% UNC · Lv.3</span></button>
+                        <button type="button" class="api-opt" data-base="WutWare" style="width:100%;text-align:left;background:transparent;border:none;color:#e4e4e7;padding:6px 8px;border-radius:5px;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;"><span><span style="color:#facc15;">●</span> WutWare</span><span style="color:#71717a;">99% UNC · Lv.8</span></button>
+                        <button type="button" class="api-opt" data-base="Velocity" style="width:100%;text-align:left;background:transparent;border:none;color:#e4e4e7;padding:6px 8px;border-radius:5px;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;"><span><span style="color:#facc15;">●</span> Velocity</span><span style="color:#71717a;">100% UNC · Lv.8</span></button>
+                        <button type="button" class="api-opt" data-base="Tricore" style="width:100%;text-align:left;background:transparent;border:none;color:#e4e4e7;padding:6px 8px;border-radius:5px;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;"><span><span style="color:#facc15;">●</span> Tricore</span><span style="color:#71717a;">99% UNC · Lv.8</span></button>
+                        <button type="button" class="api-opt" data-base="SupQ" style="width:100%;text-align:left;background:transparent;border:none;color:#71717a;padding:6px 8px;border-radius:5px;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;"><span><span>●</span> supQ</span><span>Discontinued</span></button>
+                      </div>
                     </div>
+                    <script>
+                      (function(){
+                        const btn=document.getElementById('startApiBtn'), menu=document.getElementById('startApiMenu'), lbl=document.getElementById('startApiLabel');
+                        if(!btn||!menu)return;
+                        btn.onclick=(e)=>{e.stopPropagation();menu.classList.toggle('hidden');};
+                        document.addEventListener('click',()=>menu.classList.add('hidden'));
+                        menu.querySelectorAll('.api-opt').forEach(o=>{
+                          o.onmouseenter=()=>o.style.background='#27272d';
+                          o.onmouseleave=()=>o.style.background='transparent';
+                          o.onclick=()=>{
+                            const b=o.dataset.base;
+                            lbl.innerHTML=o.innerHTML;
+                            menu.classList.add('hidden');
+                            localStorage.setItem('sky_api_base',b);
+                            fetch('/api/set-base',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({base:b})});
+                          };
+                        });
+                      })();
+                    </script>
                   </div>
 
                   <div class="start-label mt-lg">สคริปต์ล่าสุด</div>
