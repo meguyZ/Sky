@@ -1,0 +1,9 @@
+target/
+dist/
+*.WebView2/
+*.exe
+*.dll
+settings.json
+scripts/
+autoexec/
+QuorumAPI/
