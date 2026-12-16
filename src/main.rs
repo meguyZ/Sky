@@ -4,6 +4,7 @@ use serde_json::{json, Value};
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
+use std::os::windows::process::CommandExt;
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -42,6 +43,7 @@ impl AppState {
             let child = Command::new(exe)
                 .args(["daemon", &self.api_base])
                 .current_dir(self.root.join("QuorumAPI"))
+                .creation_flags(0x08000000)
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())
                 .spawn()
