@@ -4,6 +4,7 @@ use serde_json::{json, Value};
 use std::fs;
 use std::io::{Cursor, Read, Write};
 use std::path::{Path, PathBuf};
+use std::os::windows::process::CommandExt;
 use std::process::Command;
 use std::thread;
 use std::time::Instant;
@@ -35,6 +36,7 @@ fn create_shortcut(lnk_path: &Path, target: &Path, work_dir: &Path) {
     );
     let _ = Command::new("powershell")
         .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &ps])
+        .creation_flags(0x08000000)
         .output();
 }
 
@@ -91,7 +93,7 @@ fn main() -> wry::Result<()> {
                     }
                     "uninstall" => {
                         let dir = PathBuf::from(v["path"].as_str().unwrap_or(""));
-                        let _ = Command::new("taskkill").args(["/F", "/IM", "Sky.exe"]).output();
+                        let _ = Command::new("taskkill").args(["/F", "/IM", "Sky.exe"]).creation_flags(0x08000000).output();
                         let _ = fs::remove_dir_all(&dir);
                         if let Ok(prof) = std::env::var("USERPROFILE") {
                             let _ = fs::remove_file(PathBuf::from(&prof).join("Desktop").join("Sky.lnk"));
@@ -111,7 +113,7 @@ fn main() -> wry::Result<()> {
                         let p = proxy.clone();
 
                         thread::spawn(move || {
-                            let _ = Command::new("taskkill").args(["/F", "/IM", "Sky.exe"]).output();
+                            let _ = Command::new("taskkill").args(["/F", "/IM", "Sky.exe"]).creation_flags(0x08000000).output();
                             if let Err(e) = fs::create_dir_all(&target_dir) {
                                 let _ = p.send_event(SetupEvent::EvalJs(format!(
                                     "window.__skyError({});",
