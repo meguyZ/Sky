@@ -126,6 +126,24 @@ fn start_http_server(state: Arc<Mutex<AppState>>) -> u16 {
                 continue;
             }
 
+            if path_only == "/api/scripthub" && method == "GET" {
+                let q = url.split("q=").nth(1).unwrap_or("").split('&').next().unwrap_or("");
+                let api_url = if q.is_empty() {
+                    "https://scriptblox.com/api/script/fetch?page=1".to_string()
+                } else {
+                    format!("https://scriptblox.com/api/script/search?q={}&page=1", q)
+                };
+                let ps = format!("(Invoke-WebRequest -Uri '{}' -UseBasicParsing).Content", api_url.replace('\'', ""));
+                let out = Command::new("powershell")
+                    .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &ps])
+                    .output();
+                let body = out.map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_else(|_| "{}".into());
+                let resp = tiny_http::Response::from_string(body)
+                    .with_header(tiny_http::Header::from_bytes(&b"Content-Type"[..], &b"application/json; charset=utf-8"[..]).unwrap());
+                let _ = req.respond(resp);
+                continue;
+            }
+
             if path_only == "/api/self-update" && method == "POST" {
                 let ps = r#"$u='https://github.com/meguyZ/Sky/releases/latest/download/SkySetup.exe'; $p=Join-Path $env:TEMP 'SkySetup.exe'; Invoke-WebRequest -Uri $u -OutFile $p -UseBasicParsing; Start-Process $p"#;
                 let _ = Command::new("powershell")
@@ -367,6 +385,24 @@ fn main() -> wry::Result<()> {
 
     let port = start_http_server(Arc::clone(&state));
     let app_url = format!("http://127.0.0.1:{}", port);
+
+    // Discord Rich Presence (best-effort, non-blocking)
+    thread::spawn(|| {
+        if let Ok(mut pipe) = fs::OpenOptions::new().read(true).write(true).open(r"\\.\pipe\discord-ipc-0") {
+            let hs = r#"{"v":1,"client_id":"1318000000000000000"}"#.as_bytes();
+            let mut pkt = Vec::with_capacity(8 + hs.len());
+            pkt.extend_from_slice(&0u32.to_le_bytes());
+            pkt.extend_from_slice(&(hs.len() as u32).to_le_bytes());
+            pkt.extend_from_slice(hs);
+            let _ = pipe.write_all(&pkt);
+            let act = r#"{"cmd":"SET_ACTIVITY","args":{"pid":1,"activity":{"details":"Sky — Luau Editor","state":"Ready"}},"nonce":"1"}"#.as_bytes();
+            let mut pkt2 = Vec::with_capacity(8 + act.len());
+            pkt2.extend_from_slice(&1u32.to_le_bytes());
+            pkt2.extend_from_slice(&(act.len() as u32).to_le_bytes());
+            pkt2.extend_from_slice(act);
+            let _ = pipe.write_all(&pkt2);
+        }
+    });
 
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
