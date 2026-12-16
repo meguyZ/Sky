@@ -915,6 +915,20 @@
   });
 
   document.addEventListener('click', () => $('consoleFilterMenu').classList.add('hidden'));
+  document.addEventListener('dragover', (e) => { e.preventDefault(); });
+  document.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    const files = e.dataTransfer?.files;
+    if (!files || !files.length) return;
+    for (const f of files) {
+      if (/\.(luau|lua|txt)$/i.test(f.name)) {
+        const text = await f.text();
+        createEditorTab(f.name, text);
+        showToast(`เปิดไฟล์ "${f.name}" แล้ว`);
+      }
+    }
+  });
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       $('settingsOverlay').classList.add('hidden');
@@ -942,6 +956,22 @@
         ['คัดลอก (Copy)', () => { const s = inp.value.slice(inp.selectionStart, inp.selectionEnd); if (s) navigator.clipboard?.writeText(s); }],
         ['วาง (Paste)', async () => { try { const t = await navigator.clipboard.readText(); inp.setRangeText(t, inp.selectionStart, inp.selectionEnd, 'end'); inp.dispatchEvent(new Event('input')); } catch {} }],
         ['เลือกทั้งหมด (Select All)', () => { inp.focus(); inp.select(); }],
+        ['จัดระเบียบโค้ด (Format)', () => {
+          const lines = inp.value.replace(/\r\n/g, '\n').split('\n');
+          let indent = 0;
+          const out = [];
+          for (const raw of lines) {
+            const t = raw.trim();
+            if (!t) { out.push(''); continue; }
+            if (/^(end|until|else|elseif|\}|\))\b/.test(t)) indent = Math.max(0, indent - 1);
+            out.push('    '.repeat(indent) + t);
+            if (/\b(then|do|repeat|function\s*\([^)]*\)|\{|\()\s*$/.test(t) && !/\bend\s*$/.test(t)) indent++;
+          }
+          inp.value = out.join('\n');
+          inp.dispatchEvent(new Event('input'));
+          showToast('จัดระเบียบโค้ดแล้ว');
+        }],
+        ['ปลดล็อก FPS (999)', () => { runScriptText('FPS Unlocker', 'if setfpscap then setfpscap(999) end'); }],
         ['ล้างโค้ด (Clear)', () => { inp.value = ''; inp.dispatchEvent(new Event('input')); }],
       ];
       for (const [label, fn] of items) {
@@ -982,6 +1012,20 @@
       } catch {}
     }
   }, 3000);
+
+  document.addEventListener('dragover', (e) => { e.preventDefault(); });
+  document.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    const files = e.dataTransfer?.files;
+    if (!files || !files.length) return;
+    for (const f of files) {
+      if (/\.(luau|lua|txt)$/i.test(f.name)) {
+        const text = await f.text();
+        createEditorTab(f.name, text);
+        showToast(`เปิดไฟล์ "${f.name}" แล้ว`);
+      }
+    }
+  });
 
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey && e.key === 'Enter') {
