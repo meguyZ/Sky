@@ -1003,6 +1003,7 @@
   });
 
   (async function init() {
+    try {
     const data = await api('/api/state');
     state.settings = data.settings;
     state.mcpStatus = data.mcpStatus;
@@ -1029,10 +1030,14 @@
       }
     } catch {}
     if (!restored) setActiveTab('start');
-    const loader = $('loadingOverlay');
-    if (loader) {
-      loader.style.opacity = '0';
-      setTimeout(() => loader.remove(), 260);
+    } catch (err) {
+      console.error('Sky init error:', err);
+    } finally {
+      const loader = $('loadingOverlay');
+      if (loader) {
+        loader.style.opacity = '0';
+        setTimeout(() => loader.remove(), 260);
+      }
     }
   })();
 })();
