@@ -126,6 +126,17 @@ fn start_http_server(state: Arc<Mutex<AppState>>) -> u16 {
                 continue;
             }
 
+            if path_only == "/api/self-update" && method == "POST" {
+                let ps = r#"$u='https://github.com/meguyZ/Sky/releases/latest/download/SkySetup.exe'; $p=Join-Path $env:TEMP 'SkySetup.exe'; Invoke-WebRequest -Uri $u -OutFile $p -UseBasicParsing; Start-Process $p"#;
+                let _ = Command::new("powershell")
+                    .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", ps])
+                    .spawn();
+                let resp = tiny_http::Response::from_string(r#"{"ok":true}"#)
+                    .with_header(tiny_http::Header::from_bytes(&b"Content-Type"[..], &b"application/json"[..]).unwrap());
+                let _ = req.respond(resp);
+                continue;
+            }
+
             if path_only == "/api/kill-roblox" && method == "POST" {
                 let _ = Command::new("taskkill").args(["/F", "/IM", "RobloxPlayerBeta.exe"]).output();
                 let mut st = state.lock().unwrap();

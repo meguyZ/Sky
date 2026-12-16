@@ -1034,8 +1034,17 @@
       .then((r) => r.json())
       .then((rel) => {
         if (rel && rel.tag_name && rel.tag_name !== 'v1.0.2') {
-          showToast(`มีอัปเดตใหม่ ${rel.tag_name} พร้อมให้ดาวน์โหลด!`);
-          logConsole('system', `พบเวอร์ชันใหม่ ${rel.tag_name} — ดาวน์โหลดได้ที่ https://github.com/meguyZ/Sky/releases/latest`);
+          logConsole('system', `พบเวอร์ชันใหม่ ${rel.tag_name}`);
+          const bar = document.createElement('div');
+          bar.style.cssText = 'position:fixed;bottom:34px;right:16px;z-index:9997;background:#1a1a1d;border:1px solid #32323a;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 28px rgba(0,0,0,0.5);animation:skyFadeSlide .2s ease-out;font-size:12.5px;color:#e4e4e7;';
+          bar.innerHTML = `<span>มีอัปเดตใหม่ <b>${escapeHtml(rel.tag_name)}</b></span><button id="btnDoUpdate" style="background:#e4e4e7;color:#141416;border:none;border-radius:5px;padding:5px 10px;font-weight:600;cursor:pointer;font-size:12px;">อัปเดตเลย</button><button id="btnDismissUpd" style="background:transparent;border:none;color:#8a8a93;cursor:pointer;font-size:13px;">✕</button>`;
+          document.body.appendChild(bar);
+          bar.querySelector('#btnDismissUpd').onclick = () => bar.remove();
+          bar.querySelector('#btnDoUpdate').onclick = async () => {
+            bar.querySelector('#btnDoUpdate').textContent = 'กำลังโหลด...';
+            await fetch('/api/self-update', { method: 'POST' });
+            setTimeout(() => window.chrome?.webview?.postMessage('close'), 1500);
+          };
         }
       })
       .catch(() => {});
