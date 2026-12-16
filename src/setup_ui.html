@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sky Installer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #0c0c0e;
+    color: #f4f4f5;
+    font-family: 'Inter', 'Anuphan', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell {
+    position: relative;
+    width: 100%; height: 100%;
+    padding: 28px 34px 24px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background:
+      radial-gradient(520px 320px at 38% 88%, rgba(255,255,255,0.06), transparent 70%),
+      radial-gradient(420px 260px at 14% 8%, rgba(255,255,255,0.04), transparent 70%),
+      #0c0c0e;
+    border: 1px solid #222227;
+  }
+
+  /* Header & Drag area */
+  .header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    cursor: default;
+  }
+  .title-block h1 {
+    font-size: 30px; font-weight: 700; letter-spacing: -0.6px;
+    color: #fafafa; line-height: 1.15;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .title-block .sub {
+    margin-top: 6px;
+    font-size: 13px; font-weight: 400; color: #71717a;
+    letter-spacing: 0.1px;
+  }
+  .btn-close {
+    width: 32px; height: 32px; border-radius: 8px;
+    border: none; background: transparent; color: #71717a;
+    display: grid; place-items: center; cursor: pointer;
+    transition: background .15s ease, color .15s ease, transform .12s ease;
+  }
+  .btn-close:hover { background: rgba(255,255,255,0.07); color: #f4f4f5; }
+  .btn-close:active { transform: scale(0.92); }
+
+  /* Center views */
+  .stage {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    position: relative;
+  }
+  .view {
+    display: none; flex-direction: column; gap: 18px;
+    animation: fadeSlide .28s cubic-bezier(.2,.8,.2,1);
+  }
+  .view.active { display: flex; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Dot Matrix SVG */
+  .matrix-wrap {
+    width: 100%; display: flex; align-items: center;
+  }
+  #dotMatrix {
+    width: 416px; height: 186px; overflow: visible;
+  }
+  .dot {
+    fill: #27272c;
+    transition: fill .22s ease, opacity .22s ease, transform .22s cubic-bezier(.2,.8,.2,1);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .dot.lit {
+    fill: #f4f4f5;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,0.45));
+  }
+  .dot.dim {
+    fill: #52525b;
+  }
+
+  /* Progress stats */
+  .stats-row {
+    display: flex; align-items: baseline; gap: 8px;
+    font-size: 20px; font-weight: 700; letter-spacing: -0.3px;
+    color: #fafafa;
+  }
+  .stats-row .at { color: #52525b; font-weight: 500; font-size: 16px; }
+  .stats-row .speed { color: #71717a; font-weight: 600; font-size: 19px; }
+
+  /* Setup options view */
+  .path-row {
+    display: flex; gap: 8px; align-items: center;
+  }
+  .path-input {
+    flex: 1; height: 40px; padding: 0 14px;
+    background: #141417; border: 1px solid #27272d; border-radius: 9px;
+    color: #e4e4e7; font-size: 13px; font-family: inherit; outline: none;
+    transition: border-color .15s ease;
+  }
+  .path-input:focus { border-color: #52525b; }
+  .toggles {
+    display: flex; gap: 18px; align-items: center; margin-top: 2px;
+  }
+  .chk-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; color: #a1a1aa; cursor: pointer;
+    transition: color .15s ease;
+  }
+  .chk-pill:hover { color: #e4e4e7; }
+  .chk-pill input { display: none; }
+  .chk-box {
+    width: 17px; height: 17px; border-radius: 5px;
+    border: 1.5px solid #3f3f46; background: #141417;
+    display: grid; place-items: center;
+    transition: all .15s ease;
+  }
+  .chk-pill input:checked + .chk-box {
+    background: #f4f4f5; border-color: #f4f4f5; color: #0c0c0e;
+  }
+
+  /* Ready view */
+  .ready-hero {
+    display: flex; align-items: center; gap: 18px;
+    padding: 18px 0 12px;
+  }
+  .ready-circle {
+    position: relative;
+    width: 54px; height: 54px; border-radius: 50%;
+    background: #232328; border: 1px solid #32323a;
+    display: grid; place-items: center; color: #f4f4f5; flex-shrink: 0;
+  }
+  .ready-circle::after {
+    content: ''; position: absolute; inset: -4px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.16);
+    animation: pulseRing 2s cubic-bezier(.2,.8,.2,1) infinite;
+  }
+  @keyframes pulseRing {
+    0% { transform: scale(0.95); opacity: 0.7; }
+    100% { transform: scale(1.25); opacity: 0; }
+  }
+  .ready-text h2 {
+    font-size: 20px; font-weight: 700; color: #fafafa; letter-spacing: -0.3px;
+  }
+  .ready-text p {
+    margin-top: 4px; font-size: 13.5px; color: #71717a;
+  }
+
+  /* Actions row */
+  .actions {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 8px;
+  }
+  .actions-right { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    height: 38px; padding: 0 18px; border-radius: 9px;
+    font-size: 13.5px; font-weight: 600; font-family: inherit;
+    cursor: pointer; border: 1px solid transparent;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background .15s ease, border-color .15s ease, transform .12s cubic-bezier(.2,.8,.2,1), color .15s ease;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn-dark {
+    background: #1c1c20; border-color: #2c2c33; color: #e4e4e7;
+  }
+  .btn-dark:hover { background: #26262c; border-color: #3f3f46; }
+  .btn-white {
+    background: #e4e4e7; color: #0c0c0e;
+  }
+  .btn-white:hover { background: #ffffff; }
+  .btn:disabled { opacity: 0.5; pointer-events: none; }
+
+  /* Footer */
+  .footer {
+    font-size: 11.5px; color: #52525b; line-height: 1.55;
+  }
+  .footer a { color: #71717a; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .footer a:hover { color: #a1a1aa; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="header" id="dragHeader">
+    <div class="title-block">
+      <h1 id="mainTitle">ติดตั้ง Sky</h1>
+      <div class="sub">Sky for Windows &nbsp;|&nbsp; Installer ver 1.0.2</div>
+    </div>
+    <button class="btn-close" id="btnClose" title="ปิด">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="stage">
+    <!-- View 1: Setup / Update -->
+    <div class="view active" id="viewSetup">
+      <div class="path-row">
+        <input class="path-input" id="inpPath" type="text" readonly />
+      </div>
+      <div class="toggles">
+        <label class="chk-pill">
+          <input type="checkbox" id="chkDesktop" checked />
+          <span class="chk-box"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          สร้างทางลัดบน Desktop
+        </label>
+        <label class="chk-pill">
+          <input type="checkbox" id="chkStart" checked />
+          <span class="chk-box"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          สร้างทางลัดใน Start Menu
+        </label>
+      </div>
+      <div class="actions" style="margin-top: 22px;">
+        <button class="btn btn-dark" id="btnUninstall1" style="display:none;">ถอนการติดตั้ง</button>
+        <div></div>
+        <div class="actions-right">
+          <button class="btn btn-white" id="btnInstall">ติดตั้งเลย</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 2: Installing (Dot Matrix) -->
+    <div class="view" id="viewProgress">
+      <div class="matrix-wrap">
+        <svg id="dotMatrix" viewBox="0 0 416 186"></svg>
+      </div>
+      <div class="stats-row">
+        <span id="lblMB">0.0 MB / 38.5 MB</span>
+        <span class="at">@</span>
+        <span class="speed" id="lblSpeed">0.0 MB/s</span>
+      </div>
+    </div>
+
+    <!-- View 3: Ready to go -->
+    <div class="view" id="viewReady">
+      <div class="ready-hero">
+        <div class="ready-circle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+        </div>
+        <div class="ready-text">
+          <h2>พร้อมใช้งานแล้ว</h2>
+          <p id="lblCountdown">Sky จะเปิดอัตโนมัติใน 5 วินาที</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-dark" id="btnUninstall2">ถอนการติดตั้ง</button>
+        <div class="actions-right">
+          <button class="btn btn-dark" id="btnRerun">ติดตั้งใหม่</button>
+          <button class="btn btn-white" id="btnOpen">เปิดเลย</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    การใช้งานถือว่ายอมรับ <a id="lnkTerms">ข้อตกลงและเงื่อนไข</a><br />
+    โปรแกรมนี้แจกฟรี 100% หากคุณเสียเงินซื้อแปลว่าถูกหลอก
+  </div>
+</div>
+
+<script>
+  const send = (obj) => window.ipc.postMessage(JSON.stringify(obj));
+
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+  document.getElementById('btnClose').onclick = () => send({ cmd: 'close' });
+  document.getElementById('dragHeader').addEventListener('mousedown', (e) => {
+    if (e.button === 0 && !e.target.closest('button')) send({ cmd: 'drag' });
+  });
+
+  // Build 12x6 SVG Dot Matrix
+  const svg = document.getElementById('dotMatrix');
+  const cols = 12, rows = 6, dots = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', 14 + c * 35);
+      circle.setAttribute('cy', 14 + r * 31);
+      circle.setAttribute('r', 8.5);
+      circle.setAttribute('class', 'dot');
+      svg.appendChild(circle);
+      dots.push(circle);
+    }
+  }
+
+  let animTimer = null;
+  let currentPct = 0;
+  let countdownTimer = null;
+
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function startDotAnimation() {
+    if (animTimer) clearInterval(animTimer);
+    animTimer = setInterval(() => {
+      const litTarget = Math.max(4, Math.floor((currentPct / 100) * dots.length * 0.55) + 6);
+      dots.forEach(d => d.setAttribute('class', 'dot'));
+      const chosen = new Set();
+      while (chosen.size < Math.min(litTarget, dots.length)) {
+        chosen.add(Math.floor(Math.random() * dots.length));
+      }
+      chosen.forEach(i => dots[i].setAttribute('class', 'dot lit'));
+    }, 140);
+  }
+
+  function stopDotAnimation() {
+    if (animTimer) { clearInterval(animTimer); animTimer = null; }
+  }
+
+  function startCountdown() {
+    if (countdownTimer) clearInterval(countdownTimer);
+    let sec = 5;
+    const lbl = document.getElementById('lblCountdown');
+    lbl.textContent = `Sky จะเปิดอัตโนมัติใน ${sec} วินาที`;
+    countdownTimer = setInterval(() => {
+      sec--;
+      if (sec <= 0) {
+        clearInterval(countdownTimer);
+        send({ cmd: 'open', path: document.getElementById('inpPath').value });
+      } else {
+        lbl.textContent = `Sky จะเปิดอัตโนมัติใน ${sec} วินาที`;
+      }
+    }, 1000);
+  }
+
+  // Called from Rust
+  window.__skyInit = (info) => {
+    document.getElementById('inpPath').value = info.defaultPath;
+    if (info.installed) {
+      document.getElementById('mainTitle').textContent = 'อัปเดต Sky';
+      document.getElementById('btnInstall').textContent = 'อัปเดตเลย';
+      document.getElementById('btnUninstall1').style.display = 'inline-flex';
+    }
+  };
+
+  window.__skyProgress = (doneMB, totalMB, speedMBs, pct) => {
+    currentPct = pct;
+    document.getElementById('lblMB').textContent = `${doneMB.toFixed(1)} MB / ${totalMB.toFixed(1)} MB`;
+    document.getElementById('lblSpeed').textContent = `${speedMBs.toFixed(1)} MB/s`;
+  };
+
+  window.__skyDone = () => {
+    stopDotAnimation();
+    document.getElementById('mainTitle').textContent = 'กำลังเปิด Sky';
+    showView('viewReady');
+    startCountdown();
+  };
+
+  window.__skyUninstalled = () => {
+    if (countdownTimer) clearInterval(countdownTimer);
+    document.getElementById('mainTitle').textContent = 'ติดตั้ง Sky';
+    document.getElementById('btnInstall').textContent = 'ติดตั้งเลย';
+    document.getElementById('btnUninstall1').style.display = 'none';
+    showView('viewSetup');
+  };
+
+  window.__skyError = (msg) => {
+    stopDotAnimation();
+    document.getElementById('mainTitle').textContent = 'เกิดข้อผิดพลาด';
+    document.getElementById('lblMB').textContent = msg;
+  };
+
+  document.getElementById('btnInstall').onclick = () => {
+    currentPct = 5;
+    document.getElementById('mainTitle').textContent = 'กำลังติดตั้งระบบ';
+    showView('viewProgress');
+    startDotAnimation();
+    send({
+      cmd: 'install',
+      path: document.getElementById('inpPath').value,
+      desktop: document.getElementById('chkDesktop').checked,
+      startMenu: document.getElementById('chkStart').checked,
+    });
+  };
+
+  document.getElementById('btnOpen').onclick = () => {
+    if (countdownTimer) clearInterval(countdownTimer);
+    send({ cmd: 'open', path: document.getElementById('inpPath').value });
+  };
+
+  document.getElementById('btnRerun').onclick = () => {
+    if (countdownTimer) clearInterval(countdownTimer);
+    document.getElementById('mainTitle').textContent = 'อัปเดต Sky';
+    document.getElementById('btnInstall').textContent = 'ติดตั้งใหม่';
+    document.getElementById('btnUninstall1').style.display = 'inline-flex';
+    showView('viewSetup');
+  };
+
+  const doUninstall = () => {
+    if (countdownTimer) clearInterval(countdownTimer);
+    send({ cmd: 'uninstall', path: document.getElementById('inpPath').value });
+  };
+  document.getElementById('btnUninstall1').onclick = doUninstall;
+  document.getElementById('btnUninstall2').onclick = doUninstall;
+
+  send({ cmd: 'ready' });
+</script>
+</body>
+</html>
