@@ -89,6 +89,17 @@
                     <button class="start-link" id="actAssistant" style="display:none"><span class="ico">✦</span> ถามผู้ช่วย AI</button>
                     <button class="start-link" id="actExplore" style="display:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg> สำรวจสคริปต์ (Script Hub)</button>
                     <button class="start-link" id="actSettings"><span class="ico">⚙</span> การตั้งค่า</button>
+                    <div style="margin-top:10px;">
+                      <select id="startApiBase" style="width:100%;max-width:290px;font-size:12px;" onchange="localStorage.setItem('sky_api_base', this.value); fetch('/api/set-base',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({base:this.value})});">
+                        <option value="Rosemary">Rosemary [WORKING] (99% UNC | Lv.8)</option>
+                        <option value="Xeno">Xeno [WORKING] (90% UNC | Lv.3)</option>
+                        <option value="WeAreDevs">WeAreDevs [WORKING] (80% UNC | Lv.3)</option>
+                        <option value="WutWare">WutWare [DOWNGRADE] (99% UNC | Lv.8)</option>
+                        <option value="Velocity">Velocity [DOWNGRADE] (100% UNC | Lv.8)</option>
+                        <option value="Tricore">Tricore [DOWNGRADE] (99% UNC | Lv.8)</option>
+                        <option value="SupQ">supQ [DISCONTINUED] (99% UNC | Lv.8)</option>
+                      </select>
+                    </div>
                   </div>
 
                   <div class="start-label mt-lg">สคริปต์ล่าสุด</div>
