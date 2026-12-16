@@ -1005,7 +1005,27 @@
   (async function init() {
     try {
     const data = await api('/api/state');
-    state.settings = data.settings;
+    const def = {
+      appearance: { theme: 'custom', streamerMode: false, tooltips: true, baseTheme: 'dark', bgApp: '#151516', bgChrome: '#1a1a1b', bgSidebar: '#141415' },
+      editor: { fontSize: 15, indentWidth: 4, insertSpaces: true, wordWrap: false, minimap: false, lineNumbers: true, bracketPairColors: true, smoothCursor: true },
+      analysis: { autocomplete: true, errorsAndWarnings: true },
+      window: { explorerSide: 'left', alwaysOnTop: false },
+      client: { autoAttach: false, multiInstance: false, showUsernames: true, enableNetwork: false, blockPurchases: true },
+      agent: { enabled: true, port: 8226, token: '' },
+      console: { showConsole: true, timestamps: true, scrollback: 500, redirectOutput: true, redirectErrors: true, clearOnTeleport: false },
+      account: { username: 'ผู้ใช้ Sky' },
+    };
+    const ds = data.settings || {};
+    state.settings = {
+      appearance: { ...def.appearance, ...(ds.appearance || {}) },
+      editor: { ...def.editor, ...(ds.editor || {}) },
+      analysis: { ...def.analysis, ...(ds.analysis || {}) },
+      window: { ...def.window, ...(ds.window || {}) },
+      client: { ...def.client, ...(ds.client || {}) },
+      agent: { ...def.agent, ...(ds.agent || {}) },
+      console: { ...def.console, ...(ds.console || {}) },
+      account: { ...def.account, ...(ds.account || {}) },
+    };
     state.mcpStatus = data.mcpStatus;
     state.scripts = data.scripts || [];
     state.autoexec = data.autoexec || [];
