@@ -279,6 +279,7 @@ fn start_http_server(state: Arc<Mutex<AppState>>) -> u16 {
             }
         }
     });
+    port
 }
 
 fn resolve_root() -> PathBuf {
