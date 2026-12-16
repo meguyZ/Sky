@@ -626,6 +626,7 @@
       html = `
         <h2 class="settings-h2">ไคลเอนต์</h2>
         <div class="settings-card">
+          <div class="srow"><div><div class="srow-title">เลือก API (QuorumAPI)</div><div class="srow-desc">สลับเอนจินสำหรับเชื่อมต่อและรันสคริปต์</div></div><select id="selApiBase" onchange="localStorage.setItem('sky_api_base', this.value); fetch('/api/set-base',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({base:this.value})});"><option value="WutWare">WutWare Edition</option><option value="Rosemary">Rosemary Edition</option><option value="Xeno">Xeno</option><option value="SupQ">SupQ</option><option value="Velocity">Velocity</option></select></div>
           <div class="srow"><div><div class="srow-title">เชื่อมต่ออัตโนมัติ</div><div class="srow-desc">ตั้งค่าการเชื่อมต่ออัตโนมัติในพื้นที่ทำงาน Sky (โหมดท้องถิ่น)</div></div>${toggleHtml('client.autoAttach', s.client.autoAttach)}</div>
           <div class="srow"><div><div class="srow-title">รองรับหลายหน้าต่าง</div><div class="srow-desc">จัดการหลายเซสชันพร้อมกัน</div></div>${toggleHtml('client.multiInstance', s.client.multiInstance)}</div>
           <div class="srow"><div><div class="srow-title">แสดงชื่อผู้ใช้</div><div class="srow-desc">แสดงชื่อผู้ใช้แทนหมายเลขโปรเซส</div></div>${toggleHtml('client.showUsernames', s.client.showUsernames)}</div>
