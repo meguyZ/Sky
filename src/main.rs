@@ -380,7 +380,7 @@ fn main() -> wry::Result<()> {
         root,
         logs: vec![json!({ "ts": "now", "type": "system", "text": "พร้อมใช้งานแล้ว" })],
         bridge: None,
-        api_base: "WutWare".to_string(),
+        api_base: "Rosemary".to_string(),
     }));
 
     let port = start_http_server(Arc::clone(&state));
